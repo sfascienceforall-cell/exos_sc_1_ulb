@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SFA — Cinématique : MRU/MRUA & MCU/MCUA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#fff;font-family:system-ui,-apple-system,sans-serif;padding:10px 14px;color:#2c2c2a;max-width:1000px;margin:0 auto;}
+#logo{font-family:ui-monospace,monospace;font-size:10px;line-height:1.15;color:#2c2c2a;white-space:pre;margin:4px 0 10px;user-select:none;}
+h1{font-size:21px;font-weight:600;margin:6px 2px;}
+p.sub{font-size:13px;color:#888;margin:0 2px 14px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding-bottom:24px;}
+.card{border:1.5px solid #e8e8e8;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;transition:.15s;}
+.card:hover{border-color:#185fa5;box-shadow:0 4px 14px rgba(24,95,165,.10);transform:translateY(-2px);}
+.card canvas{width:100%;height:auto;display:block;border-bottom:1.5px solid #f0f0f0;}
+.cap{padding:9px 12px 11px;}
+.tt{font-size:13.5px;font-weight:600;line-height:1.3;}
+.lv{font-size:12px;margin-top:5px;display:inline-block;border-radius:20px;padding:2px 10px;border:1.5px solid;}
+.lv1{color:#0F6E56;border-color:#9FE1CB;background:#e7f6ef;}
+.lv2{color:#185fa5;border-color:#b5d4f4;background:#e6f1fb;}
+.lv3{color:#BA7517;border-color:#f5c88f;background:#fdf3e4;}
+.lv4{color:#a32d2d;border-color:#f09595;background:#fcebeb;}
+.num{font-size:11px;color:#9aa0a6;float:right;margin-top:6px;}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;}
+.btn{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:1.5px solid #d0d0d0;background:#fff;color:#2c2c2a;}
+.btn.on{border-color:#185fa5;background:#e6f1fb;color:#185fa5;}
+.pill{font-size:13px;font-weight:500;background:#f5f5f5;border:1.5px solid #d0d0d0;border-radius:20px;padding:6px 14px;white-space:nowrap;}
+.bigrow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0;}
+.bigbtn{border:1.5px solid #e8e8e8;border-radius:12px;padding:34px 20px;text-align:center;font-size:17px;font-weight:600;cursor:pointer;transition:.15s;}
+.bigbtn:hover{border-color:#185fa5;background:#f4f9ff;transform:translateY(-2px);}
+.bigbtn small{display:block;font-weight:400;font-size:12.5px;color:#888;margin-top:6px;}
+#cv{width:100%;height:46vh;min-height:300px;border-radius:12px;border:1.5px solid #e8e8e8;display:block;touch-action:none;}
+#cvT{width:100%;height:40vh;min-height:260px;border-radius:12px;border:1.5px solid #e8e8e8;display:block;}
+.fml{font-size:13px;padding:10px 16px;border-radius:20px;background:#f5f5f5;border:1.5px solid #d0d0d0;margin:8px 0;font-family:ui-monospace,monospace;line-height:1.75;}
+.info{font-size:12.5px;padding:9px 14px;border-radius:20px;background:#f5f5f5;border:1.5px solid #d0d0d0;color:#555;margin:8px 0;font-family:ui-monospace,monospace;line-height:1.75;}
+.tcard{border:1.5px solid #e8e8e8;border-radius:12px;padding:13px 16px;margin:10px 0;font-size:13.5px;line-height:1.85;}
+.tcard b.h{color:#185fa5;font-size:14px;}
+.tcard code{font-family:ui-monospace,monospace;background:#f5f5f5;border:1px solid #e2e2e2;border-radius:6px;padding:1px 7px;font-size:12.5px;white-space:nowrap;}
+.tip{border:1.5px solid #f5c88f;background:#fdf6ec;border-radius:12px;padding:11px 15px;margin:10px 0;font-size:13px;line-height:1.75;}
+.tip b{color:#BA7517;}
+.warn{border:1.5px solid #b5d4f4;background:#eef5fd;border-radius:12px;padding:11px 15px;margin:10px 0;font-size:13px;line-height:1.75;}
+.warn b{color:#185fa5;}
+</style></head><body>
+
+<pre id="logo">  ____  _____       /\
+ / ___||  ___|     /  \
+ \___ \| |_       / /\ \
+  ___) |  _|     / ____ \
+ |____/|_|      /_/    \_\
+     S c i e n c e   F o r   A l l</pre>
+
+<div id="vHome">
+  <h1>Cinématique — mouvements rectilignes & circulaires</h1>
+  <p class="sub">Deux chapitres : le mouvement en ligne droite (MRU/MRUA) et le mouvement circulaire (MCU/MCUA). Théorie animée + astuces, puis exercices ancrés dans la vie réelle.</p>
+  <div class="grid" id="homeGrid"></div>
+</div>
+
+<div id="vChap" style="display:none">
+  <div class="row"><button class="btn" onclick="goHome()">☰ Les deux chapitres</button></div>
+  <h1 id="chTitle"></h1>
+  <div class="bigrow">
+    <div class="bigbtn" onclick="openTheo()">Théorie<small>rappels + schémas animés + astuces</small></div>
+    <div class="bigbtn" onclick="openList()">Exercices<small>du plus simple au niveau examen</small></div>
+  </div>
+</div>
+
+<div id="vTheo" style="display:none">
+  <div class="row"><button class="btn" onclick="goHome()">☰ Chapitres</button><button class="btn" onclick="openChap(ci)">◀ Retour</button><button class="btn on" onclick="openList()">Passer aux exercices ▶</button></div>
+  <h1 id="thTitle"></h1>
+  <canvas id="cvT"></canvas>
+  <div id="thBody"></div>
+</div>
+
+<div id="vList" style="display:none">
+  <div class="row"><button class="btn" onclick="goHome()">☰ Chapitres</button><button class="btn" onclick="openChap(ci)">◀ Retour</button><button class="btn" onclick="openTheo()">Voir la théorie</button></div>
+  <h1 id="liTitle"></h1>
+  <div class="grid" id="exGrid"></div>
+</div>
+
+<div id="vExo" style="display:none">
+  <div class="row">
+    <button class="btn" onclick="openList()">☰ Liste</button>
+    <button class="btn" onclick="navEx(-1)">◀</button>
+    <span class="pill" id="exCnt" style="color:#185fa5;border-color:#b5d4f4;"></span>
+    <button class="btn" onclick="navEx(1)">▶</button>
+  </div>
+  <canvas id="cv"></canvas>
+  <div class="fml" id="stmt"></div>
+  <div class="row"><button class="btn" id="bSol" onclick="toggleSol()">Voir la solution</button></div>
+  <div class="info" id="info"></div>
+</div>
+
+<script>
+var BLUE='#378ADD',BLUE_D='#185fa5',RED='#E24B4A',DRED='#a32d2d',GREEN='#1D9E75',DGREEN='#0F6E56',ORANGE='#BA7517',ORA2='#D85A30',VIOLET='#7F77DD',GREY='#9aa0a6',AX='#c8ccd0',INK='#3d3d3a',YEL='#BA9614';
+var ctx=null,W=0,H=0,view='home',ci=0,ei=0,reveal=false,p=0,tG=0;var PI=Math.PI,D2R=PI/180;
+function LN(x1,y1,x2,y2,c,w,d){ctx.strokeStyle=c||INK;ctx.lineWidth=w||1.5;if(d)ctx.setLineDash(d);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function DOT(x,y,r,c,f){ctx.beginPath();ctx.arc(x,y,r,0,7);if(f!==false){ctx.fillStyle=c;ctx.fill();}else{ctx.strokeStyle=c;ctx.lineWidth=2.2;ctx.stroke();}}
+function BALL(x,y,r){DOT(x,y,r,'#fdece4');ctx.strokeStyle=ORA2;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();}
+function A(x,y,vx,vy,col,lab,w){var l=Math.hypot(vx,vy);if(l<2)return;var ex=x+vx,ey=y+vy;ctx.strokeStyle=col;ctx.lineWidth=w||2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+ var hs=(w||2.6)*3,an=Math.atan2(vy,vx);ctx.fillStyle=col;ctx.save();ctx.translate(ex,ey);ctx.rotate(an);ctx.beginPath();ctx.moveTo(hs,0);ctx.lineTo(-hs*.7,-hs*.55);ctx.lineTo(-hs*.7,hs*.55);ctx.closePath();ctx.fill();ctx.restore();
+ if(lab){ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText(lab,ex+vx/l*16,ey+vy/l*16+5);}}
+function T(t,x,y,c,s,al){ctx.fillStyle=c||INK;ctx.font=(s||12)+'px ui-monospace,monospace';ctx.textAlign=al||'center';ctx.fillText(t,x,y);}
+function TB(t,x,y,c,s,al){ctx.fillStyle=c||INK;ctx.font='600 '+(s||12)+'px system-ui';ctx.textAlign=al||'center';ctx.fillText(t,x,y);}
+function floor(x1,x2,y){LN(x1,y,x2,y,INK,2.5);ctx.strokeStyle='#bbb';ctx.lineWidth=1;for(var h=x1+4;h<x2;h+=13){ctx.beginPath();ctx.moveTo(h,y);ctx.lineTo(h-8,y+9);ctx.stroke();}}
+function blockR(x,y,w2,h2,c){ctx.fillStyle='#eef4fb';ctx.strokeStyle=c||BLUE;ctx.lineWidth=2.3;ctx.beginPath();ctx.roundRect(x-w2,y-h2,2*w2,2*h2,5);ctx.fill();ctx.stroke();}
+function car(cx,cy,c){blockR(cx,cy,26,12,c||BLUE);DOT(cx-16,cy+12,7,'#555');DOT(cx+16,cy+12,7,'#555');}
+
+var CH=[
+
+/* ========== MRU / MRUA ========== */
+{t:'MRU / MRUA — mouvement rectiligne',
+ic:function(){LN(W*.1,H*.7,W*.9,H*.7,AX,1.5,[4,4]);DOT(W*.3,H*.7,7,BLUE);A(W*.3,H*.7,W*.2,0,RED,'',2.6);ctx.strokeStyle=GREEN;ctx.lineWidth=2;ctx.beginPath();for(var i=0;i<=W*.7;i+=3){var x=W*.12+i,y=H*.5-i*i/(W*1.9);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();},
+anim:function(t){var per=300,tt=(t%per)/per,x0=W*.07,x1=W*.93;
+ TB('MRU (v constante)',x0,H*.07,BLUE_D,12,'left');TB('MRUA (a constante)',x0,H*.28,DGREEN,12,'left');
+ LN(x0,H*.14,x1,H*.14,AX,1.2,[4,5]);var xa=x0+(x1-x0)*tt;car(xa,H*.13,BLUE);A(xa+30,H*.13,40,0,RED,'',2);
+ LN(x0,H*.35,x1,H*.35,AX,1.2,[4,5]);var xb=x0+(x1-x0)*tt*tt;car(xb,H*.34,GREEN);A(xb+30,H*.34,18+52*tt,0,RED,'',2);
+ var nm=['position x(t)','vitesse v(t)','accélération a(t)'],gy=H*.55,gh2=H*.32,gw2=W*.25,gap=(W*.86-3*gw2)/2;
+ for(var kk=0;kk<3;kk++){var gx=x0+kk*(gw2+gap);
+  LN(gx,gy+gh2,gx+gw2,gy+gh2,AX,1.3);LN(gx,gy+gh2,gx,gy-6,AX,1.3);TB(nm[kk],gx+gw2/2,gy-12,INK,11);
+  ctx.strokeStyle=BLUE;ctx.lineWidth=2;ctx.beginPath();
+  for(var u=0;u<=1.001;u+=.02){var vv=kk===0?u:(kk===1?.5:.05);var px=gx+u*gw2,py=gy+gh2-vv*gh2*.86;u>0?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+  ctx.strokeStyle=GREEN;ctx.beginPath();
+  for(var u=0;u<=1.001;u+=.02){var vv=kk===0?u*u:(kk===1?u:.6);var px=gx+u*gw2,py=gy+gh2-vv*gh2*.86;u>0?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+  var xc=gx+tt*gw2;LN(xc,gy,xc,gy+gh2,'rgba(0,0,0,.16)',1,[3,3]);}
+ TB('bleu = MRU   vert = MRUA',W*.5,H*.99,GREY,11);},
+th:'<div class="tcard"><b class="h">MRU — vitesse constante.</b> <code>x = x₀ + v·t</code>. Graphe x(t) = droite de pente v ; v(t) horizontale ; <code>a = 0</code>.</div>'+
+'<div class="tcard"><b class="h">MRUA — accélération constante.</b> <code>v = v₀ + a·t</code>, <code>x = x₀ + v₀t + ½at²</code>, et sans le temps : <code>v² = v₀² + 2a·Δx</code>. Graphe x(t) = parabole, v(t) = droite, a(t) = horizontale.</div>'+
+'<div class="tip"><b>Astuce — quelle formule ?</b> Repère ce qui MANQUE dans l\u2019énoncé. Pas de temps donné ni demandé → utilise <code>v² = v₀² + 2aΔx</code>. On te donne t → utilise <code>v = v₀+at</code> et <code>x = v₀t+½at²</code>. Écris les 3 formules, entoure l\u2019inconnue, choisis celle où tout le reste est connu.</div>'+
+'<div class="tcard"><b class="h">Chute libre.</b> MRUA vertical avec <code>a = −g</code> (g ≈ 9,81 m/s²), <b>indépendant de la masse</b>. Au sommet d\u2019un lancer, <code>v = 0</code> ; temps de montée = temps de descente.</div>'+
+'<div class="tip"><b>Astuce — unités.</b> Convertis TOUJOURS en unités SI avant de calculer : <code>km/h ÷ 3,6 = m/s</code> (et ×3,6 dans l\u2019autre sens). Choisis un sens positif et garde-le : une vitesse ou une accélération peut être négative.</div>'+
+'<div class="warn"><b>Piège fréquent.</b> La distance de freinage grandit comme le <b>carré</b> de la vitesse (via v² = v₀²+2aΔx) : rouler 2× plus vite = freiner sur 4× plus de distance.</div>',
+ex:[
+{t:'Train en MRU',s:1,st:'Un train roule à <b>108 km/h</b>. Convertis en m/s et calcule la distance parcourue en <b>2 minutes</b>.',
+ d:function(){var y=H*.56;floor(W*.06,W*.94,y+22);car(W*.3,y,BLUE);A(W*.3+34,y-2,84,0,RED,'',2.6);TB('v = 108 km/h',W*.44,y-20,DRED,13);},
+ sol:'108/3,6 = <b>30 m/s</b>. En 120 s : d = v·t = 30·120 = <b>3600 m = 3,6 km</b>.'},
+{t:'Voiture : 0 à 100 km/h',s:2,st:'Une voiture passe de 0 à <b>100 km/h en 8 s</b> (MRUA). Calcule l\u2019accélération et la distance parcourue.',
+ d:function(){var y=H*.58;floor(W*.06,W*.94,y+22);car(W*.32,y,GREEN);A(W*.32+34,y-2,58,0,RED,'',2.4);TB('v croît',W*.4,y-20,DRED,12);A(W*.32-12,y-40,66,0,DGREEN,'',2.2);TB('a = cte',W*.3,y-48,DGREEN,12);TB('0 → 100 km/h en 8 s',W*.5,H*.15,GREY,13);},
+ sol:'v = 100/3,6 = 27,8 m/s ⇒ a = 27,8/8 = <b>3,47 m/s²</b>. Distance : x = ½at² = ½·3,47·64 = <b>111 m</b>.'},
+{t:'Distance de freinage',s:2,st:'Un conducteur roule à <b>25 m/s</b> et freine avec a = <b>−5 m/s²</b>. Distance et durée d\u2019arrêt ?',
+ d:function(){var y=H*.58;floor(W*.06,W*.94,y+22);for(var i=0;i<5;i++)LN(W*.2+i*26,y+18,W*.2+i*26+14,y+18,GREY,3);
+  car(W*.5,y,BLUE);A(W*.5+34,y-2,54,0,RED,'',2.4);TB('v₀ = 25 m/s',W*.63,y-20,DRED,12);A(W*.5-18,y-40,-54,0,ORA2,'',2.4);TB('a = −5 m/s²',W*.34,y-48,ORA2,12);},
+ sol:'Sans le temps : 0 = v₀² + 2aΔx ⇒ Δx = 625/10 = <b>62,5 m</b>. Durée : t = v₀/|a| = 25/5 = <b>5 s</b>.'},
+{t:'Poursuite entre deux mobiles',s:3,st:'A part à <b>20 m/s</b>. B part du même point <b>5 s plus tard</b> à <b>25 m/s</b>. Quand et où B rattrape-t-il A ?',
+ d:function(){LN(W*.1,H*.5,W*.9,H*.5,AX,1.5,[4,4]);car(W*.58,H*.48,BLUE);TB('A : 20 m/s',W*.58,H*.34,BLUE_D);car(W*.3,H*.48,GREEN);TB('B : 25 m/s (part 5 s après)',W*.34,H*.66,DGREEN);A(W*.66,H*.48,44,0,BLUE,'',2.2);A(W*.38,H*.48,56,0,GREEN,'',2.2);},
+ sol:'x_A = 20t et x_B = 25(t−5). Égalité : 20t = 25t − 125 ⇒ <b>t = 25 s</b>, à x = 20·25 = <b>500 m</b>.'},
+{t:'Chute libre depuis un pont',s:3,st:'Une pierre lâchée d\u2019un pont touche l\u2019eau après <b>2,5 s</b>. Hauteur du pont et vitesse d\u2019impact ?',
+ d:function(){var y=H*.24;LN(W*.12,y,W*.56,y,INK,4);LN(W*.18,y,W*.18,H*.84,INK,2);LN(W*.5,y,W*.5,H*.84,INK,2);floor(W*.06,W*.94,H*.84);
+  BALL(W*.64,y+10,8);ctx.globalAlpha=.3;DOT(W*.64,H*.58,8,ORA2);ctx.globalAlpha=1;A(W*.64,H*.62,0,44,RED,'v ?',2.3);
+  LN(W*.74,y,W*.74,H*.84,GREEN,1.5,[5,4]);TB('h ?',W*.8,H*.54,DGREEN);TB('t = 2,5 s',W*.32,y-12,GREY,12);},
+ sol:'h = ½gt² = ½·9,81·6,25 = <b>30,7 m</b> ; v = g·t = 9,81·2,5 = <b>24,5 m/s</b> (≈ 88 km/h !). La masse n\u2019intervient pas.'},
+{t:'Tir vertical (examen)',s:4,st:'Une balle est lancée verticalement à <b>v₀ = 20 m/s</b>. Calcule : (a) la hauteur maximale ; (b) le temps de vol total ; (c) sa vitesse en repassant au point de départ.',
+ d:function(){var x=W*.5,y0=H*.85;floor(x-90,x+90,y0);A(x,y0,0,-H*.5,RED,'v₀ = 20 m/s',2.8);LN(x-70,y0-H*.62,x+70,y0-H*.62,GREEN,1.5,[5,4]);TB('h max ?',x+92,y0-H*.62+4,DGREEN,12,'left');},
+ sol:'(a) v² = v₀² − 2gh, au sommet v = 0 ⇒ h = 400/19,62 = <b>20,4 m</b>. (b) montée t = v₀/g = 2,04 s ⇒ vol total = <b>4,08 s</b> (symétrie). (c) même vitesse mais vers le bas : <b>−20 m/s</b>.'}
+]},
+
+/* ========== MCU / MCUA ========== */
+{t:'MCU / MCUA — mouvement circulaire',
+ic:function(){var C={x:W*.5,y:H*.52},R=H*.32;DOT(C.x,C.y,R,'#dfe2e6',false);var a=-.8,x=C.x+R*Math.cos(a),y=C.y+R*Math.sin(a);DOT(x,y,6,BLUE);A(x,y,-40*Math.sin(a),40*Math.cos(a),RED,'',2.4);A(x,y,(C.x-x)*.4,(C.y-y)*.4,GREEN,'',2.4);},
+anim:function(t){var C={x:W*.3,y:H*.54},R=Math.min(W*.19,H*.34),th=t*.02;
+ DOT(C.x,C.y,R,'#dfe2e6',false);DOT(C.x,C.y,3,GREY);
+ var x=C.x+R*Math.cos(th),y=C.y-R*Math.sin(th);LN(C.x,C.y,x,y,AX,1.4);DOT(x,y,7,BLUE);
+ var at=42,an=58;
+ A(x,y,-an*Math.cos(th),an*Math.sin(th),GREEN,'āₙ',2.6);
+ A(x,y,-at*Math.sin(th),-at*Math.cos(th),ORANGE,'āₜ',2.6);
+ A(x,y,-56*Math.sin(th),-56*Math.cos(th),RED,'v̄',2.4);
+ TB('MCUA : DEUX accélérations',W*.56,H*.16,BLUE_D,14,'left');
+ TB('āₜ (orange) tangente : change la NORME de v (aₜ = α·R)',W*.56,H*.16+26,ORANGE,12,'left');
+ TB('āₙ (vert) vers le centre : change la DIRECTION (aₙ = ω²R = v²/R)',W*.56,H*.16+48,DGREEN,12,'left');
+ TB('a total = √(aₜ² + aₙ²)',W*.56,H*.16+70,DRED,12,'left');
+ TB('en MCU, āₜ = 0 : il ne reste que āₙ',W*.56,H*.16+92,GREY,12,'left');},
+th:'<div class="tcard"><b class="h">MCU — vitesse angulaire constante.</b> <code>θ = ωt</code>, <code>ω = 2π/T = 2πf</code>, <code>v = ωR</code>. Même si la NORME de v ne change pas, sa DIRECTION change en permanence ⇒ il existe une accélération <b>centripète</b> <code>aₙ = v²/R = ω²R</code>, toujours dirigée vers le centre.</div>'+
+'<div class="warn"><b>Le point central du MCUA : il y a DEUX accélérations.</b><br>• <b style="color:#BA7517">Tangentielle</b> <code>aₜ = α·R</code> — le long du cercle, elle fait varier la <b>norme</b> de la vitesse (accélère ou freine la rotation).<br>• <b style="color:#0F6E56">Centripète (normale)</b> <code>aₙ = ω²R = v²/R</code> — vers le centre, elle fait varier la <b>direction</b> de la vitesse.<br>Les deux sont perpendiculaires, donc l\u2019accélération totale vaut <code>a = √(aₜ² + aₙ²)</code>. En MCU, aₜ = 0 ; il ne reste que aₙ.</div>'+
+'<div class="tcard"><b class="h">MCUA — les équations angulaires.</b> <code>ω = ω₀ + αt</code>, <code>θ = ω₀t + ½αt²</code>, <code>ω² = ω₀² + 2αΔθ</code>. Ce sont EXACTEMENT les formules du MRUA, avec x→θ, v→ω, a→α.</div>'+
+'<div class="tip"><b>Astuce — angulaire ↔ linéaire.</b> Le pont entre les deux mondes, c\u2019est toujours <b>×R</b> : <code>s = θR</code>, <code>v = ωR</code>, <code>aₜ = αR</code>. Garde les angles en <b>radians</b> (un tour = 2π rad). Conversion : <code>1 tr/min = 2π/60 rad/s</code>.</div>'+
+'<div class="tip"><b>Astuce — « combien de g ? »</b> Pour sentir un aₙ, divise-le par g = 9,81 : une essoreuse à 3000 m/s² « tire » à ~300 g, d\u2019où l\u2019eau (et le linge) plaqués contre la paroi.</div>',
+ex:[
+{t:'Le manège',s:1,st:'Un manège tourne avec une période <b>T = 4 s</b>. Un cheval est à <b>R = 3 m</b> du centre. Calcule sa vitesse v et son accélération centripète aₙ.',
+ d:function(){var C={x:W*.5,y:H*.52},R=Math.min(W*.24,H*.36);DOT(C.x,C.y,R,'#dfe2e6',false);DOT(C.x,C.y,4,GREY);
+  var a=-.7,x=C.x+R*Math.cos(a),y=C.y+R*Math.sin(a);LN(C.x,C.y,x,y,AX,1.3);DOT(x,y,7,BLUE);
+  A(x,y,-52*Math.sin(a),52*Math.cos(a),RED,'v ?',2.5);A(x,y,(C.x-x)*.4,(C.y-y)*.4,GREEN,'aₙ',2.4);TB('R = 3 m, T = 4 s',C.x,H*.95,GREY,12);},
+ sol:'v = 2πR/T = 2π·3/4 = <b>4,71 m/s</b>. aₙ = v²/R = 22,2/3 = <b>7,4 m/s²</b> (≈ 0,75 g), dirigée vers le centre du manège.'},
+{t:'Essorage de la machine à laver',s:2,st:'Le tambour (<b>R = 22 cm</b>) essore à <b>1200 tours/min</b>. Calcule ω, la vitesse du linge contre la paroi, et l\u2019accélération centripète. À combien de « g » cela correspond-il ?',
+ d:function(){var C={x:W*.5,y:H*.52},R=Math.min(W*.26,H*.36);ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.beginPath();ctx.arc(C.x,C.y,R,0,7);ctx.stroke();DOT(C.x,C.y,R*.7,'#dfe2e6',false);
+  for(var i=0;i<8;i++){var a=i*PI/4+tG*.05;var x=C.x+R*.85*Math.cos(a),y=C.y+R*.85*Math.sin(a);blockR(x,y,7,5,BLUE);}
+  DOT(C.x,C.y,4,GREY);TB('1200 tr/min',C.x,H*.95,GREY,12);TB('R = 22 cm',C.x,H*.09,GREY,12);},
+ sol:'ω = 1200·2π/60 = <b>125,7 rad/s</b>. v = ωR = 125,7·0,22 = <b>27,6 m/s</b> (≈ 100 km/h !). aₙ = ω²R = 125,7²·0,22 = <b>3476 m/s²</b> ≈ <b>354 g</b> : voilà pourquoi le linge est plaqué et l\u2019eau expulsée.'},
+{t:'La roue de vélo qui accélère',s:3,st:'Une roue de vélo (<b>R = 0,35 m</b>) passe de l\u2019arrêt à <b>ω = 20 rad/s en 4 s</b> (α constant). À l\u2019instant où ω = 20 rad/s, calcule les <b>deux accélérations</b> d\u2019un point du pneu : tangentielle aₜ et centripète aₙ.',
+ d:function(){var C={x:W*.42,y:H*.54},R=Math.min(W*.2,H*.34);DOT(C.x,C.y,R,'#dfe2e6',false);DOT(C.x,C.y,3,GREY);
+  for(var i=0;i<8;i++){var a=i*PI/4;LN(C.x,C.y,C.x+R*Math.cos(a),C.y+R*Math.sin(a),'#e0e3e6',1.4);}
+  var a=-.7,x=C.x+R*Math.cos(a),y=C.y+R*Math.sin(a);DOT(x,y,7,BLUE);
+  A(x,y,(C.x-x)*.5,(C.y-y)*.5,GREEN,'aₙ',2.4);A(x,y,-52*Math.sin(a),52*Math.cos(a),ORANGE,'aₜ',2.4);
+  TB('R = 0,35 m',C.x,H*.95,GREY,12);},
+ sol:'α = Δω/Δt = 20/4 = 5 rad/s². <b>aₜ = αR = 5·0,35 = 1,75 m/s²</b> (fait grimper la vitesse). <b>aₙ = ω²R = 400·0,35 = 140 m/s²</b> (vers le centre). Elles sont ⟂ : a total = √(1,75²+140²) ≈ <b>140 m/s²</b> — ici la centripète écrase tout.'},
+{t:'Le disque dur qui démarre',s:3,st:'Un disque dur monte de 0 à <b>7200 tours/min</b> en <b>3 s</b> (α constant). Calcule α et le nombre de tours effectués pendant le démarrage.',
+ d:function(){var C={x:W*.5,y:H*.52},R=Math.min(W*.24,H*.36);DOT(C.x,C.y,R,'#dfe2e6',false);DOT(C.x,C.y,R*.28,'#eef4fb');ctx.strokeStyle=BLUE;ctx.lineWidth=2;ctx.beginPath();ctx.arc(C.x,C.y,R*.28,0,7);ctx.stroke();
+  var a=tG*.12;A(C.x,C.y,R*.8*Math.cos(a),R*.8*Math.sin(a),RED,'',2.4);
+  ctx.strokeStyle=GREEN;ctx.lineWidth=2;ctx.beginPath();ctx.arc(C.x,C.y,R*.55,-1.2,.6);ctx.stroke();T('α',C.x+R*.62,C.y-R*.4,DGREEN);
+  TB('0 → 7200 tr/min en 3 s',C.x,H*.95,GREY,12);},
+ sol:'ω = 7200·2π/60 = 754 rad/s ⇒ α = 754/3 = <b>251 rad/s²</b>. Angle : θ = ½αt² = ½·251·9 = 1131 rad ⇒ 1131/2π = <b>180 tours</b> pendant les 3 s.'},
+{t:'Accélération totale (les deux à la fois)',s:4,st:'À un instant, un point a <b>R = 2 m</b>, <b>ω = 3 rad/s</b> et <b>α = 2 rad/s²</b>. Calcule aₙ, aₜ, puis la norme et la direction de l\u2019accélération totale.',
+ d:function(){var C={x:W*.48,y:H*.52},R=Math.min(W*.22,H*.34);DOT(C.x,C.y,R,'#dfe2e6',false);DOT(C.x,C.y,3,GREY);
+  var a=-.6,x=C.x+R*Math.cos(a),y=C.y+R*Math.sin(a);DOT(x,y,7,BLUE);
+  A(x,y,(C.x-x)*.5,(C.y-y)*.5,GREEN,'āₙ',2.4);A(x,y,-46*Math.sin(a),46*Math.cos(a),ORANGE,'āₜ',2.4);
+  A(x,y,(C.x-x)*.5-46*Math.sin(a),(C.y-y)*.5+46*Math.cos(a),RED,'ā',2);
+  TB('ā = āₙ + āₜ',C.x,H*.95,GREY,12);},
+ sol:'aₙ = ω²R = 9·2 = <b>18 m/s²</b> ; aₜ = αR = 2·2 = <b>4 m/s²</b>. Elles sont ⟂ ⇒ a = √(18²+4²) = <b>18,4 m/s²</b>. Direction : penchée d\u2019un angle arctan(aₜ/aₙ) = 12,5° par rapport au rayon (vers l\u2019avant du mouvement).'},
+{t:'Satellite en orbite (examen)',s:5,st:'La Station spatiale orbite à <b>400 km</b> d\u2019altitude, soit un rayon <b>R = 6,77·10⁶ m</b>. À cette hauteur, la gravité vaut <b>g\u2032 = 8,7 m/s²</b> et joue le rôle de force centripète. Calcule (a) sa vitesse orbitale ; (b) sa période (en minutes).',
+ d:function(){var C={x:W*.42,y:H*.54},Re=Math.min(W*.12,H*.2),Ro=Re*2.1;
+  DOT(C.x,C.y,Re,'#dfe2e6');ctx.strokeStyle=BLUE;ctx.lineWidth=2;ctx.beginPath();ctx.arc(C.x,C.y,Re,0,7);ctx.stroke();TB('Terre',C.x,C.y+4,BLUE_D,11);
+  ctx.strokeStyle=AX;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(C.x,C.y,Ro,0,7);ctx.stroke();ctx.setLineDash([]);
+  var a=tG*.02,x=C.x+Ro*Math.cos(a),y=C.y+Ro*Math.sin(a);blockR(x,y,7,5,RED);
+  A(x,y,-40*Math.sin(a),40*Math.cos(a),RED,'v',2.2);A(x,y,(C.x-x)*.32,(C.y-y)*.32,GREEN,'g\u2032',2.2);
+  TB('R = 6,77·10⁶ m',C.x,H*.96,GREY,11);},
+ sol:'La gravité fournit le centripète : g\u2032 = v²/R ⇒ (a) v = √(g\u2032·R) = √(8,7·6,77·10⁶) = <b>7,67·10³ m/s ≈ 7,7 km/s</b>. (b) T = 2πR/v = 2π·6,77·10⁶/7670 = 5546 s ≈ <b>92 minutes</b> — un tour de Terre en une heure et demie.'}
+]}
+];
+
+/* ===== router ===== */
+function show(id){['vHome','vChap','vTheo','vList','vExo'].forEach(function(v){document.getElementById(v).style.display=v===id?'block':'none';});window.scrollTo(0,0);}
+function goHome(){view='home';show('vHome');}
+function openChap(i){ci=i;view='chap';document.getElementById('chTitle').textContent=CH[i].t;show('vChap');}
+function openTheo(){view='theo';document.getElementById('thTitle').textContent=CH[ci].t+' — théorie';document.getElementById('thBody').innerHTML=CH[ci].th;show('vTheo');}
+function openList(){view='list';document.getElementById('liTitle').textContent=CH[ci].t+' — exercices';buildExGrid();show('vList');}
+function openEx(j){ei=j;view='exo';reveal=false;p=0;var b=document.getElementById('bSol');b.className='btn';b.textContent='Voir la solution';refreshExo();show('vExo');}
+function navEx(d){var n=CH[ci].ex.length;openEx((ei+n+d)%n);}
+function toggleSol(){reveal=!reveal;p=0;var b=document.getElementById('bSol');b.className=reveal?'btn on':'btn';b.textContent=reveal?'Cacher la solution':'Voir la solution';refreshInfo();}
+function refreshExo(){var e=CH[ci].ex[ei];document.getElementById('exCnt').innerHTML='Exercice '+(ei+1)+'/'+CH[ci].ex.length+' — '+'★'.repeat(e.s)+'☆'.repeat(5-e.s);
+ document.getElementById('stmt').innerHTML='<b>'+e.t+'.</b> '+e.st;refreshInfo();}
+function refreshInfo(){var e=CH[ci].ex[ei];document.getElementById('info').innerHTML=reveal?e.sol:'Cherche d\u2019abord sur papier, puis clique « Voir la solution ».';}
+window.addEventListener('keydown',function(e){if(view!=='exo')return;if(e.key==='ArrowRight')navEx(1);if(e.key==='ArrowLeft')navEx(-1);if(e.key==='Escape')openList();});
+function lvClass(s){return s<=2?'lv1':(s===3?'lv2':(s===4?'lv3':'lv4'));}
+function buildHome(){var g=document.getElementById('homeGrid');var mc=ctx,mW=W,mH=H;
+ CH.forEach(function(c,i){var card=document.createElement('div');card.className='card';
+  var pc=document.createElement('canvas');pc.width=460;pc.height=250;ctx=pc.getContext('2d');W=460;H=250;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);try{c.ic();}catch(e){}
+  var cap=document.createElement('div');cap.className='cap';cap.innerHTML='<span class="num">ch. '+(i+1)+'</span><div class="tt">'+c.t+'</div><span class="lv lv2">théorie + '+c.ex.length+' exercices</span>';
+  card.appendChild(pc);card.appendChild(cap);card.onclick=function(){openChap(i);};g.appendChild(card);});
+ ctx=mc;W=mW;H=mH;}
+function buildExGrid(){var g=document.getElementById('exGrid');g.innerHTML='';var mc=ctx,mW=W,mH=H;
+ CH[ci].ex.forEach(function(e,j){var card=document.createElement('div');card.className='card';
+  var pc=document.createElement('canvas');pc.width=460;pc.height=270;ctx=pc.getContext('2d');W=460;H=270;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  try{if(e.d)e.d(1);else CH[ci].ic();}catch(er){}
+  var cap=document.createElement('div');cap.className='cap';cap.innerHTML='<span class="num">n°'+(j+1)+'</span><div class="tt">'+e.t+'</div><span class="lv '+lvClass(e.s)+'">'+'★'.repeat(e.s)+'</span>';
+  card.appendChild(pc);card.appendChild(cap);card.onclick=function(){openEx(j);};g.appendChild(card);});
+ ctx=mc;W=mW;H=mH;}
+var cvE=document.getElementById('cv'),cxE=cvE.getContext('2d');
+var cvT=document.getElementById('cvT'),cxT=cvT.getContext('2d');
+function syncE(){var r=cvE.getBoundingClientRect(),d=window.devicePixelRatio||1,nW=Math.round(r.width)||700,nH=Math.round(r.height)||300;
+ if(cvE.width!==Math.round(nW*d)){cvE.width=nW*d;cvE.height=nH*d;}cxE.setTransform(d,0,0,d,0,0);W=nW;H=nH;ctx=cxE;}
+function syncT(){var r=cvT.getBoundingClientRect(),d=window.devicePixelRatio||1,nW=Math.round(r.width)||700,nH=Math.round(r.height)||260;
+ if(cvT.width!==Math.round(nW*d)){cvT.width=nW*d;cvT.height=nH*d;}cxT.setTransform(d,0,0,d,0,0);W=nW;H=nH;ctx=cxT;}
+function loop(){tG++;
+ if(view==='exo'){syncE();ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);if(reveal&&p<1)p=Math.min(1,p+.03);
+  var e=CH[ci].ex[ei];try{if(e.d)e.d(p);else CH[ci].ic();}catch(er){}}
+ else if(view==='theo'){syncT();ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);try{CH[ci].anim(tG);}catch(er){}}
+ requestAnimationFrame(loop);}
+buildHome();loop();
+</script>
+</body></html>
